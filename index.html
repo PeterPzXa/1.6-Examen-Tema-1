@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IoT Access Admin</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- App styles -->
+  <link href="./assets/css/style.css" rel="stylesheet" />
+
+  <meta name="description" content="Panel para administrar, controlar y monitorear dispositivos IoT en la escuela." />
+  <style>
+    /* Pequeños toques visuales para el landing */
+    .hero {
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(13,110,253,.08), transparent),
+                  linear-gradient(180deg, rgba(13,110,253,.05), transparent 70%);
+      border-bottom: 1px solid rgba(0,0,0,.06);
+    }
+    .card-hover { transition: transform .15s ease, box-shadow .15s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+    .status-dot{ width:.6rem; height:.6rem; border-radius:50%; display:inline-block; vertical-align:middle; }
+    .dot-online{ background:#198754; }
+    .dot-offline{ background:#dc3545; }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg bg-body-tertiary sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="./">
+        <i class="bi bi-door-open-fill me-2"></i>IoT Access Admin
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div id="navMain" class="collapse navbar-collapse">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="./pages/admin.html"><i class="bi bi-ui-checks-grid me-1"></i>Administración</a></li>
+          <li class="nav-item"><a class="nav-link" href="./pages/control.html"><i class="bi bi-toggle-on me-1"></i>Control</a></li>
+          <li class="nav-item"><a class="nav-link" href="./pages/monitor.html"><i class="bi bi-activity me-1"></i>Monitoreo</a></li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="text-nowrap small">
+            <span id="apiDot" class="status-dot dot-offline me-1"></span>
+            API: <span id="apiStatus" class="fw-semibold">Chequeando…</span>
+          </div>
+
+          <button id="btnTheme" class="btn btn-outline-secondary btn-sm" type="button" aria-label="Cambiar tema">
+            <i class="bi bi-moon-stars"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero py-5">
+    <div class="container">
+      <div class="row align-items-center gy-4">
+        <div class="col-lg-7">
+          <h1 class="display-5 fw-bold mb-3">Administra, controla y monitorea tus dispositivos IoT</h1>
+          <p class="lead text-body-secondary">
+            Gestión de puertas y accesos de la escuela primaria: crea y edita dispositivos, abre/cierra remotamente
+            y visualiza el estado en tiempo real.
+          </p>
+          <div class="d-flex gap-2 mt-3">
+            <a href="./pages/admin.html" class="btn btn-primary btn-lg">
+              <i class="bi bi-ui-checks-grid me-2"></i>Ir a Administración
+            </a>
+            <a href="./pages/control.html" class="btn btn-outline-primary btn-lg">
+              <i class="bi bi-toggle-on me-2"></i>Ir a Control
+            </a>
+            <a href="./pages/monitor.html" class="btn btn-outline-secondary btn-lg">
+              <i class="bi bi-activity me-2"></i>Ir a Monitoreo
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm card-hover">
+            <div class="card-body">
+              <h5 class="card-title mb-3"><i class="bi bi-info-circle me-2"></i>Resumen</h5>
+              <div class="row text-center">
+                <div class="col-4">
+                  <div class="fs-3 fw-bold" id="kpiTotal">—</div>
+                  <div class="text-muted small">Dispositivos</div>
+                </div>
+                <div class="col-4">
+                  <div class="fs-3 fw-bold text-success" id="kpiOnline">—</div>
+                  <div class="text-muted small">Online</div>
+                </div>
+                <div class="col-4">
+                  <div class="fs-3 fw-bold text-danger" id="kpiOffline">—</div>
+                  <div class="text-muted small">Offline</div>
+                </div>
+              </div>
+              <hr>
+              <p class="mb-1 small text-muted">Base API</p>
+              <code id="baseUrlCode" class="small d-block text-truncate"></code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FEATURES -->
+  <main class="py-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm card-hover">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <i class="bi bi-ui-checks-grid fs-3 me-2"></i>
+                <h5 class="card-title mb-0">Administración (CRUD)</h5>
+              </div>
+              <p class="card-text text-body-secondary">
+                Crea, edita y elimina dispositivos IoT. Define IP, nombre, estado y tipo de acceso.
+              </p>
+              <a href="./pages/admin.html" class="btn btn-primary">
+                Abrir <i class="bi bi-arrow-right-short"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm card-hover">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <i class="bi bi-toggle-on fs-3 me-2"></i>
+                <h5 class="card-title mb-0">Control en tiempo real</h5>
+              </div>
+              <p class="card-text text-body-secondary">
+                Abre/cierra (lock/unlock/pulse) cada puerta con interruptores. Visualiza el estado reportado.
+              </p>
+              <a href="./pages/control.html" class="btn btn-outline-primary">
+                Abrir <i class="bi bi-arrow-right-short"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm card-hover">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-2">
+                <i class="bi bi-activity fs-3 me-2"></i>
+                <h5 class="card-title mb-0">Monitoreo 2s</h5>
+              </div>
+              <p class="card-text text-body-secondary">
+                Vista de tarjetas por dispositivo y tabla de últimos eventos. Auto-refresco cada 2 segundos.
+              </p>
+              <a href="./pages/monitor.html" class="btn btn-outline-secondary">
+                Abrir <i class="bi bi-arrow-right-short"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="alert alert-info mt-4" role="alert">
+        <i class="bi bi-lightbulb me-2"></i>
+        Consejo: en <strong>Control</strong> el frontend publica comandos en el campo <code>desired</code> del dispositivo; tu IoT (o simulador)
+        los recoge en segundo plano y actualiza <code>state</code>.
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-4 border-top">
+    <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+      <span class="text-muted small">© <span id="year"></span> IoT Access Admin</span>
+      <span class="text-muted small">Programador: <strong>Tu Nombre</strong> · Ingeniería en Sistemas</span>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Inline App JS (solo para index) -->
+  <script>
+    // ===== Config =====
+    const BASE_URL = "https://68ca6817430c4476c3495764.mockapi.io/api/v1";
+    const DEVICES_ENDPOINT = BASE_URL + "/areas";
+
+    // ===== Utilidades pequeñas =====
+    const $ = (sel, root = document) => root.querySelector(sel);
+    function setApiStatus(online) {
+      const dot = $("#apiDot");
+      const txt = $("#apiStatus");
+      if (online) {
+        dot.classList.remove("dot-offline"); dot.classList.add("dot-online");
+        txt.textContent = "Online";
+        txt.classList.remove("text-danger"); txt.classList.add("text-success");
+      } else {
+        dot.classList.remove("dot-online"); dot.classList.add("dot-offline");
+        txt.textContent = "Offline";
+        txt.classList.remove("text-success"); txt.classList.add("text-danger");
+      }
+    }
+
+    async function pingApiAndKpis() {
+      try {
+        const res = await fetch(DEVICES_ENDPOINT);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const items = await res.json();
+        setApiStatus(true);
+
+        // KPIs
+        $("#kpiTotal").textContent = items.length ?? "0";
+        const online = items.filter(d => (d.status || "").toLowerCase() === "online").length;
+        const offline = items.filter(d => (d.status || "").toLowerCase() !== "online").length;
+        $("#kpiOnline").textContent = online;
+        $("#kpiOffline").textContent = offline;
+      } catch (e) {
+        setApiStatus(false);
+        $("#kpiTotal").textContent = "0";
+        $("#kpiOnline").textContent = "0";
+        $("#kpiOffline").textContent = "0";
+      }
+    }
+
+    // Tema claro/oscuro usando atributo data-bs-theme
+    (function themeInit(){
+      const saved = localStorage.getItem("theme") || "light";
+      document.documentElement.setAttribute("data-bs-theme", saved);
+      $("#btnTheme").innerHTML = saved === "dark" ? '<i class="bi bi-brightness-high"></i>' : '<i class="bi bi-moon-stars"></i>';
+      $("#btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-bs-theme", cur);
+        localStorage.setItem("theme", cur);
+        $("#btnTheme").innerHTML = cur === "dark" ? '<i class="bi bi-brightness-high"></i>' : '<i class="bi bi-moon-stars"></i>';
+      });
+    })();
+
+    // Inicio
+    document.addEventListener("DOMContentLoaded", () => {
+      $("#year").textContent = new Date().getFullYear();
+      $("#baseUrlCode").textContent = BASE_URL;
+      pingApiAndKpis();
+    });
+  </script>
+</body>
+</html>

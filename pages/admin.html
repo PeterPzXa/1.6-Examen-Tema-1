@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Administración · IoT Access Admin</title>
+
+  <!-- Bootstrap 5 + Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="../assets/css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg bg-body-tertiary sticky-top border-bottom">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="../index.html"><i class="bi bi-door-open-fill me-2"></i>IoT Access Admin</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain"><span class="navbar-toggler-icon"></span></button>
+      <div id="navMain" class="collapse navbar-collapse">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link active" href="./admin.html"><i class="bi bi-ui-checks-grid me-1"></i>Administración</a></li>
+          <li class="nav-item"><a class="nav-link" href="./control.html"><i class="bi bi-toggle-on me-1"></i>Control</a></li>
+          <li class="nav-item"><a class="nav-link" href="./monitor.html"><i class="bi bi-activity me-1"></i>Monitoreo</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <span class="small text-nowrap"><span id="apiDot" class="status-dot dot-offline me-1"></span>API</span>
+          <button id="btnTheme" class="btn btn-outline-secondary btn-sm" type="button" aria-label="Cambiar tema"><i class="bi bi-moon-stars"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h1 class="h3 mb-0">Administración de dispositivos</h1>
+      <div class="d-flex gap-2">
+        <button id="btnRefresh" class="btn btn-outline-secondary"><i class="bi bi-arrow-repeat me-1"></i>Refrescar</button>
+        <button id="btnNew" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nuevo dispositivo</button>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6">
+            <input id="searchInput" type="search" class="form-control" placeholder="Buscar por nombre o IP…" />
+          </div>
+          <div class="col-sm-3">
+            <select id="statusFilter" class="form-select">
+              <option value="">Estado (todos)</option>
+              <option value="online">online</option>
+              <option value="offline">offline</option>
+              <option value="maintenance">maintenance</option>
+            </select>
+          </div>
+          <div class="col-sm-3">
+            <select id="typeFilter" class="form-select">
+              <option value="">Tipo (todos)</option>
+              <option value="entrance">entrance</option>
+              <option value="classroom">classroom</option>
+              <option value="library">library</option>
+              <option value="direction">direction</option>
+              <option value="computer_lab">computer_lab</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Nombre</th>
+                <th>IP</th>
+                <th>Estado</th>
+                <th>Tipo</th>
+                <th>Lock</th>
+                <th>Actualizado</th>
+                <th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tblBody">
+              <!-- Rendido por admin.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <nav>
+          <ul id="pagination" class="pagination justify-content-end mt-3">
+            <!-- Rendido por ui.js -->
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: Crear/Editar -->
+  <div class="modal fade" id="deviceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <form id="deviceForm">
+          <div class="modal-header">
+            <h5 id="deviceModalLabel" class="modal-title">Nuevo dispositivo</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="devId" />
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Nombre</label>
+                <input id="devName" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">IP</label>
+                <input id="devIp" class="form-control" required placeholder="10.0.0.10" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Estado</label>
+                <select id="devStatus" class="form-select">
+                  <option value="online">online</option>
+                  <option value="offline">offline</option>
+                  <option value="maintenance">maintenance</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Tipo</label>
+                <select id="devType" class="form-select">
+                  <option value="entrance">entrance</option>
+                  <option value="classroom">classroom</option>
+                  <option value="library">library</option>
+                  <option value="direction">direction</option>
+                  <option value="computer_lab">computer_lab</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Estado de cerradura</label>
+                <select id="devLock" class="form-select">
+                  <option value="locked">locked</option>
+                  <option value="unlocked">unlocked</option>
+                  <option value="ajar">ajar</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Notas (opcional)</label>
+                <textarea id="devNote" class="form-control" rows="2" placeholder="Descripción o ubicación…"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="btnDelete" type="button" class="btn btn-outline-danger me-auto d-none"><i class="bi bi-trash"></i> Eliminar</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button id="btnSave" type="submit" class="btn btn-primary"><i class="bi bi-save2 me-1"></i>Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="position-fixed top-0 end-0 p-3" style="z-index: 1080">
+    <div id="toasts" class="toast-container"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Tema
+    (function themeInit(){
+      const saved = localStorage.getItem("theme") || "light";
+      document.documentElement.setAttribute("data-bs-theme", saved);
+      document.getElementById("btnTheme").innerHTML = saved === "dark" ? '<i class="bi bi-brightness-high"></i>' : '<i class="bi bi-moon-stars"></i>';
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-bs-theme", cur);
+        localStorage.setItem("theme", cur);
+        document.getElementById("btnTheme").innerHTML = cur === "dark" ? '<i class="bi bi-brightness-high"></i>' : '<i class="bi bi-moon-stars"></i>';
+      });
+    })();
+  </script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/admin.js"></script>
+</body>
+</html>
